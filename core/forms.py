@@ -234,13 +234,13 @@ class RecurrenciaForm(forms.ModelForm):
     def __init__(self, *args, usuario, **kwargs):
         super().__init__(*args, **kwargs)
         self.instance.usuario = usuario
-        tipo = self.data.get("tipo") or getattr(self.instance, "tipo", Categoria.GASTO)
         if not self.is_bound and not self.instance.pk:
             self.initial.setdefault("tipo", Categoria.GASTO)
-        categorias = Categoria.objects.filter(usuario=usuario, activa=True, tipo=tipo)
-        if tipo == Categoria.GASTO:
-            categorias = categorias.filter(clasificacion=Categoria.FIJO)
-        self.fields["categoria"].queryset = categorias
+        # Se muestran todas las categorías activas (fijas y variables) para que
+        # también se puedan programar gastos cotidianos como la comida diaria.
+        self.fields["categoria"].queryset = Categoria.objects.filter(
+            usuario=usuario, activa=True
+        )
         for campo in ("fecha_inicio", "fecha_fin"):
             self.fields[campo].input_formats = ["%Y-%m-%d"]
 

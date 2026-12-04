@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Reporte de gastos recurrentes</h1>
+    <p class="muted">Estimación de los gastos que se repiten siempre: comida diaria, renta, servicios, transporte, etc.</p>
+  </div>
+  <a class="btn btn-primary" href="{% url 'recurrencia_nueva' %}">+ Nueva periodicidad</a>
+</div>
+
+<div class="summary-inline">
+  <span>Gasto recurrente mensual: <b>${{ total_mensual|floatformat:2 }}</b></span>
+  <span>Gasto recurrente diario: <b>${{ total_diario|floatformat:2 }}</b></span>
+  <span>Programaciones activas: <b>{{ cantidad }}</b></span>
+</div>
+
+<div class="panel">
+  <div class="panel-header"><h2>Detalle por concepto</h2></div>
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>Concepto</th>
+          <th>Categoría</th>
+          <th>Periodicidad</th>
+          <th>Importe</th>
+          <th>Equivalente mensual</th>
+          <th>Equivalente diario</th>
+          <th>Vigencia</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for fila in filas %}
+        <tr>
+          <td>
+            <strong>{{ fila.item.descripcion }}</strong>
+            {% if fila.item.destinatario %}<span class="cell-secondary">Para: {{ fila.item.destinatario }}</span>{% endif %}
+          </td>
+          <td>{{ fila.item.categoria.nombre }}</td>
+          <td>{{ fila.item.get_periodicidad_display }}</td>
+          <td>${{ fila.item.importe|floatformat:2 }}</td>
+          <td class="positive">${{ fila.mensual|floatformat:2 }}</td>
+          <td>${{ fila.diario|floatformat:2 }}</td>
+          <td>{{ fila.item.fecha_inicio|date:'d/m/Y' }}{% if fila.item.fecha_fin %} – {{ fila.item.fecha_fin|date:'d/m/Y' }}{% endif %}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="7" class="empty">Aún no tienes gastos recurrentes activos. Crea uno desde Periodicidad.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% if categorias %}
+<div class="panel">
+  <div class="panel-header"><h2>Total mensual por categoría</h2></div>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Categoría</th><th>Total mensual estimado</th></tr></thead>
+      <tbody>
+      {% for categoria in categorias %}
+        <tr><td>{{ categoria.nombre }}</td><td class="positive">${{ categoria.total|floatformat:2 }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+<p class="tip">
+  El equivalente mensual se calcula así: diaria × 30, semanal × 52/12, quincenal × 2,
+  mensual × 1 y anual ÷ 12. Solo se suman las programaciones activas de tipo gasto
+  cuya fecha final no haya vencido.
+</p>
+{% endblock %}

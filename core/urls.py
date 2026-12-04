@@ -37,6 +37,7 @@ urlpatterns = [
     path("recurrencias/", views.recurrencias, name="recurrencias"),
     path("recurrencias/nueva/", views.recurrencia_form, name="recurrencia_nueva"),
     path("recurrencias/<int:pk>/estado/", views.recurrencia_estado, name="recurrencia_estado"),
+    path("reportes/", views.reportes, name="reportes"),
     path("ocurrencias/<int:pk>/completar/", views.ocurrencia_completar, name="ocurrencia_completar"),
     path("ocurrencias/<int:pk>/cancelar/", views.ocurrencia_cancelar, name="ocurrencia_cancelar"),
     path("deudas/", views.deudas, name="deudas"),

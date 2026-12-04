@@ -391,6 +391,25 @@ class FinanzaTests(TestCase):
         self.assertEqual(resumen_financiero(self.ana)["gastos_pagados"], Decimal("30.00"))
         self.assertEqual(Ocurrencia.objects.filter(recurrencia=recurrencia).count(), 2)
 
+    def test_recurrencia_acepta_categoria_variable_y_reporte_mensual(self):
+        self.client.force_login(self.ana)
+        formulario = self.client.get(reverse("recurrencia_nueva"))
+        # Alimentación es una categoría variable y debe aparecer en el selector.
+        self.assertContains(formulario, self.cat_ana.nombre)
+        respuesta = self.client.post(reverse("recurrencia_nueva"), {
+            "tipo": Categoria.GASTO,
+            "categoria": self.cat_ana.pk,
+            "importe": "200.00",
+            "descripcion": "Comida diaria",
+            "periodicidad": Recurrencia.DIARIA,
+            "fecha_inicio": "2026-12-04",
+        })
+        self.assertRedirects(respuesta, reverse("recurrencias"))
+        reporte = self.client.get(reverse("reportes"))
+        self.assertEqual(reporte.status_code, 200)
+        self.assertContains(reporte, "Comida diaria")
+        self.assertContains(reporte, "6000.00")
+
     def test_deuda_pago_parcial_idempotente_y_vencimiento(self):
         deuda = Deuda.objects.create(
             usuario=self.ana, concepto="Compra financiada", acreedor="Comercio",

@@ -11,7 +11,7 @@
           <label class="check-label">{{ field }} <span>{{ field.label }}</span></label>
         {% else %}
           <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}<span class="required"> *</span>{% endif %}</label>
-          {% if kind == 'movimiento' and field.name == 'categoria' %}
+          {% if field.name == 'categoria' and kind == 'movimiento' or field.name == 'categoria' and kind == 'recurrencia' %}
             <select name="categoria" id="id_categoria" required>
               <option value="">Selecciona una categoría</option>
               {% for cat in categorias_disponibles %}
@@ -40,22 +40,26 @@
   const categoria = document.getElementById('id_categoria');
   const estado = document.getElementById('id_estado');
   const destinatario = document.getElementById('destinatario-field');
-  if (!tipo || !destinatario) return;
+  if (!tipo) return;
   function actualizar() {
-    destinatario.hidden = tipo.value !== 'GASTO';
-    if (!categoria || !estado) return;
-    for (const opcion of categoria.options) {
-      if (!opcion.value) continue;
-      opcion.hidden = opcion.dataset.tipo !== tipo.value;
-      opcion.disabled = opcion.dataset.tipo !== tipo.value;
+    if (destinatario) destinatario.hidden = tipo.value !== 'GASTO';
+    if (categoria) {
+      for (const opcion of categoria.options) {
+        if (!opcion.value) continue;
+        const coincide = opcion.dataset.tipo === tipo.value;
+        opcion.hidden = !coincide;
+        opcion.disabled = !coincide;
+      }
+      if (categoria.selectedOptions[0]?.disabled) categoria.value = '';
     }
-    if (categoria.selectedOptions[0]?.disabled) categoria.value = '';
-    for (const opcion of estado.options) {
-      opcion.disabled = opcion.dataset.tipo !== 'AMBOS' && opcion.dataset.tipo !== tipo.value;
-      opcion.hidden = opcion.disabled;
-    }
-    if (estado.selectedOptions[0]?.disabled) {
-      estado.value = tipo.value === 'INGRESO' ? 'RECIBIDO' : 'PAGADO';
+    if (estado) {
+      for (const opcion of estado.options) {
+        opcion.disabled = opcion.dataset.tipo !== 'AMBOS' && opcion.dataset.tipo !== tipo.value;
+        opcion.hidden = opcion.disabled;
+      }
+      if (estado.selectedOptions[0]?.disabled) {
+        estado.value = tipo.value === 'INGRESO' ? 'RECIBIDO' : 'PAGADO';
+      }
     }
   }
   tipo.addEventListener('change', actualizar);

@@ -473,6 +473,65 @@ def recurrencias(request):
 
 
 @login_required
+def reportes(request):
+    """Reporte de los gastos que el usuario tiene de forma recurrente."""
+    factores_mensuales = {
+        Recurrencia.DIARIA: Decimal("30"),
+        Recurrencia.SEMANAL: Decimal("52") / Decimal("12"),
+        Recurrencia.QUINCENAL: Decimal("2"),
+        Recurrencia.MENSUAL: Decimal("1"),
+        Recurrencia.ANUAL: Decimal("1") / Decimal("12"),
+        Recurrencia.UNA_VEZ: Decimal("0"),
+    }
+    factores_diarios = {
+        Recurrencia.DIARIA: Decimal("1"),
+        Recurrencia.SEMANAL: Decimal("1") / Decimal("7"),
+        Recurrencia.QUINCENAL: Decimal("1") / Decimal("15"),
+        Recurrencia.MENSUAL: Decimal("1") / Decimal("30"),
+        Recurrencia.ANUAL: Decimal("1") / Decimal("365"),
+        Recurrencia.UNA_VEZ: Decimal("0"),
+    }
+    hoy = timezone.localdate()
+    filas = []
+    total_mensual = Decimal("0.00")
+    total_diario = Decimal("0.00")
+    por_categoria = {}
+
+    gastos = Recurrencia.objects.filter(
+        usuario=request.user, tipo=Categoria.GASTO, activa=True
+    ).select_related("categoria")
+    for recurrencia in gastos:
+        if recurrencia.fecha_fin and recurrencia.fecha_fin < hoy:
+            continue
+        mensual = (
+            recurrencia.importe * factores_mensuales.get(recurrencia.periodicidad, Decimal("0"))
+        ).quantize(Decimal("0.01"))
+        diario = (
+            recurrencia.importe * factores_diarios.get(recurrencia.periodicidad, Decimal("0"))
+        ).quantize(Decimal("0.01"))
+        total_mensual += mensual
+        total_diario += diario
+        filas.append({"item": recurrencia, "mensual": mensual, "diario": diario})
+        nombre = recurrencia.categoria.nombre
+        por_categoria[nombre] = por_categoria.get(nombre, Decimal("0.00")) + mensual
+
+    categorias = sorted(
+        ({"nombre": nombre, "total": total} for nombre, total in por_categoria.items()),
+        key=lambda fila: fila["total"],
+        reverse=True,
+    )
+    return render(request, "core/reportes.html", {
+        "page_title": "Reporte de gastos recurrentes",
+        "section": "reportes",
+        "filas": filas,
+        "total_mensual": total_mensual,
+        "total_diario": total_diario,
+        "categorias": categorias,
+        "cantidad": len(filas),
+    })
+
+
+@login_required
 def recurrencia_form(request):
     form = RecurrenciaForm(request.POST or None, usuario=request.user)
     if request.method == "POST" and form.is_valid():
@@ -486,6 +545,7 @@ def recurrencia_form(request):
     return render(request, "core/form_page.html", _contexto_form(
         form, "Nueva programación", "recurrencias", section="recurrencias",
         kind="recurrencia",
+        categorias_disponibles=Categoria.objects.filter(usuario=request.user, activa=True),
         help_note="Los ingresos previstos y gastos pendientes no cambian tu saldo hasta confirmar su recepción o pago.",
     ))
 

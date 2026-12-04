@@ -138,8 +138,6 @@ class Recurrencia(models.Model):
                 raise ValidationError({"categoria": "La categoría no pertenece al usuario."})
             if self.categoria.tipo != self.tipo:
                 raise ValidationError({"categoria": "La categoría no coincide con el tipo de recurrencia."})
-            if self.tipo == Categoria.GASTO and self.categoria.clasificacion != Categoria.FIJO:
-                raise ValidationError({"categoria": "Una recurrencia de gasto debe usar una categoría fija."})
         if self.tipo == Categoria.INGRESO and self.destinatario:
             raise ValidationError({"destinatario": "El destinatario solo aplica a gastos."})
 
