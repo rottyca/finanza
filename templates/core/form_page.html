@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-header"><div><h1>{{ page_title }}</h1><p class="muted">Completa los datos y guarda los cambios.</p></div></div>
+<div class="panel form-panel">
+  {% if help_note %}<p class="tip">{{ help_note }}</p>{% endif %}
+  <form method="post" class="data-form">{% csrf_token %}
+    {% if form.non_field_errors %}<div class="notice notice-error">{{ form.non_field_errors }}</div>{% endif %}
+    {% for field in form %}
+      <div class="form-field" {% if kind == 'movimiento' and field.name == 'destinatario' or kind == 'recurrencia' and field.name == 'destinatario' %}id="destinatario-field"{% endif %}>
+        {% if field.field.widget.input_type == 'checkbox' %}
+          <label class="check-label">{{ field }} <span>{{ field.label }}</span></label>
+        {% else %}
+          <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}<span class="required"> *</span>{% endif %}</label>
+          {% if kind == 'movimiento' and field.name == 'categoria' %}
+            <select name="categoria" id="id_categoria" required>
+              <option value="">Selecciona una categoría</option>
+              {% for cat in categorias_disponibles %}
+                <option value="{{ cat.pk }}" data-tipo="{{ cat.tipo }}" {% if field.value|stringformat:'s' == cat.pk|stringformat:'s' %}selected{% endif %}>{{ cat.nombre }} · {{ cat.get_tipo_display }}</option>
+              {% endfor %}
+            </select>
+          {% elif kind == 'movimiento' and field.name == 'estado' %}
+            <select name="estado" id="id_estado" required>
+              {% for value, label in field.field.choices %}
+                <option value="{{ value }}" data-tipo="{% if value == 'RECIBIDO' or value == 'PREVISTO' %}INGRESO{% elif value == 'PAGADO' or value == 'PENDIENTE' %}GASTO{% else %}AMBOS{% endif %}" {% if field.value|stringformat:'s' == value|stringformat:'s' %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          {% else %}{{ field }}{% endif %}
+        {% endif %}
+        {% if field.help_text %}<small class="help">{{ field.help_text|striptags }}</small>{% endif %}
+        {% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+      </div>
+    {% endfor %}
+    <div class="form-actions"><a class="btn btn-outline" href="{{ cancel_url }}">Cancelar</a><button class="btn btn-primary" type="submit">{{ action_label }}</button></div>
+  </form>
+</div>
+{% if kind == 'movimiento' or kind == 'recurrencia' %}
+<script>
+(function () {
+  const tipo = document.getElementById('id_tipo');
+  const categoria = document.getElementById('id_categoria');
+  const estado = document.getElementById('id_estado');
+  const destinatario = document.getElementById('destinatario-field');
+  if (!tipo || !destinatario) return;
+  function actualizar() {
+    destinatario.hidden = tipo.value !== 'GASTO';
+    if (!categoria || !estado) return;
+    for (const opcion of categoria.options) {
+      if (!opcion.value) continue;
+      opcion.hidden = opcion.dataset.tipo !== tipo.value;
+      opcion.disabled = opcion.dataset.tipo !== tipo.value;
+    }
+    if (categoria.selectedOptions[0]?.disabled) categoria.value = '';
+    for (const opcion of estado.options) {
+      opcion.disabled = opcion.dataset.tipo !== 'AMBOS' && opcion.dataset.tipo !== tipo.value;
+      opcion.hidden = opcion.disabled;
+    }
+    if (estado.selectedOptions[0]?.disabled) {
+      estado.value = tipo.value === 'INGRESO' ? 'RECIBIDO' : 'PAGADO';
+    }
+  }
+  tipo.addEventListener('change', actualizar);
+  actualizar();
+})();
+</script>
+{% endif %}
+{% endblock %}

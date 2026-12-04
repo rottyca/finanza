@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-header"><div><h1>Mis categorías</h1><p class="muted">Organiza tus registros con categorías personales.</p></div><a href="{% url 'categoria_nueva' %}" class="btn btn-primary">+ Nueva categoría</a></div>
+<div class="panel"><div class="table-scroll"><table><thead><tr><th>Nombre</th><th>Tipo</th><th>Clasificación</th><th>Categoría padre</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>
+{% for c in categorias %}<tr><td><strong>{{ c.nombre }}</strong></td><td>{{ c.get_tipo_display }}</td><td>{{ c.get_clasificacion_display }}</td><td>{{ c.categoria_padre.nombre|default:'—' }}</td><td><span class="pill {% if c.activa %}pill-green{% endif %}">{% if c.activa %}Activa{% else %}Inactiva{% endif %}</span></td><td class="actions"><a href="{% url 'categoria_editar' c.pk %}">Editar</a><form method="post" action="{% url 'categoria_eliminar' c.pk %}" onsubmit="return confirm('¿Eliminar esta categoría?')">{% csrf_token %}<button type="submit" class="link-button danger-text">Eliminar</button></form></td></tr>
+{% empty %}<tr><td colspan="6" class="empty">No hay categorías. Crea una para comenzar.</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

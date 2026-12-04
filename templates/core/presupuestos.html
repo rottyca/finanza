@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-header"><div><h1>Presupuestos</h1><p class="muted">Establece límites para controlar tus gastos.</p></div><a href="{% url 'presupuesto_nuevo' %}" class="btn btn-primary">+ Nuevo presupuesto</a></div>
+<div class="card-grid">
+{% for dato in presupuestos %}<section class="panel budget-card"><div class="panel-header"><div><span class="eyebrow">{{ dato.item.get_periodo_display }}</span><h2>{{ dato.item.categoria.nombre|default:'Todos los gastos' }}</h2></div><span class="pill {% if dato.excedido %}pill-red{% else %}pill-green{% endif %}">{{ dato.porcentaje }}%</span></div>
+  <div class="budget-values"><span>Asignado: <b>${{ dato.item.monto_limite|floatformat:2 }}</b></span><span>Usado: <b>${{ dato.gastado|floatformat:2 }}</b></span><span>Restante: <b>${{ dato.restante|floatformat:2 }}</b></span></div><div class="progress"><div class="progress-bar {% if dato.excedido %}progress-danger{% endif %}" style="width: {{ dato.barra }}%"></div></div>
+  <p class="muted small">Fondos vinculados a ingresos: ${{ dato.asignado|floatformat:2 }}</p>
+  <p class="muted small">{{ dato.item.fecha_inicio|date:'d/m/Y' }} — {{ dato.item.fecha_fin|date:'d/m/Y' }}</p><div class="actions"><a href="{% url 'presupuesto_asignar' dato.item.pk %}">Asignar ingreso</a><a href="{% url 'presupuesto_editar' dato.item.pk %}">Editar</a><form method="post" action="{% url 'presupuesto_eliminar' dato.item.pk %}" onsubmit="return confirm('¿Eliminar este presupuesto?')">{% csrf_token %}<button type="submit" class="link-button danger-text">Eliminar</button></form></div></section>
+{% empty %}<div class="panel empty-card">Aún no tienes presupuestos. Crea tu primer límite de gasto.</div>{% endfor %}
+</div>
+{% endblock %}

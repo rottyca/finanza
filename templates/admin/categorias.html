@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-header"><div><h1>Categorías predeterminadas</h1><p class="muted">Estas categorías se copian automáticamente al crear una cuenta nueva.</p></div><a href="{% url 'admin_categoria_nueva' %}" class="btn btn-primary">+ Nueva categoría base</a></div>
+<div class="panel"><div class="table-scroll"><table><thead><tr><th>Nombre</th><th>Tipo</th><th>Clasificación</th><th>Padre</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>
+{% for c in categorias %}<tr><td><strong>{{ c.nombre }}</strong></td><td>{{ c.get_tipo_display }}</td><td>{{ c.get_clasificacion_display }}</td><td>{{ c.categoria_padre.nombre|default:'—' }}</td><td><span class="pill {% if c.activa %}pill-green{% endif %}">{% if c.activa %}Activa{% else %}Inactiva{% endif %}</span></td><td class="actions"><a href="{% url 'admin_categoria_editar' c.pk %}">Editar</a><form method="post" action="{% url 'admin_categoria_eliminar' c.pk %}" onsubmit="return confirm('¿Eliminar la categoría base? Las copias existentes permanecerán.')">{% csrf_token %}<button class="link-button danger-text" type="submit">Eliminar</button></form></td></tr>{% empty %}<tr><td colspan="6" class="empty">Sin categorías base. Puedes ejecutar cargar_categorias.</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

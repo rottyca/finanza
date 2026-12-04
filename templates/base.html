@@ -1,0 +1,73 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>{{ page_title|default:'Bienvenido' }} · Finanza.</title>
+  <link rel="stylesheet" href="{% static 'css/finanza.css' %}">
+</head>
+<body>
+{% if user.is_authenticated %}
+<div class="app-shell">
+  <aside class="sidebar" aria-label="Menú lateral">
+    <a href="{% url 'home' %}" class="brand"><span class="brand-symbol">◈</span> Finanza<span class="brand-dot">.</span></a>
+    {% if is_admin_panel %}
+      <div class="nav-group-title">ADMINISTRACIÓN</div>
+      <nav class="side-nav" aria-label="Administración">
+        <a class="nav-link {% if section == 'admin_inicio' %}active{% endif %}" href="{% url 'admin_dashboard' %}">⌂ <span>Resumen</span></a>
+        <a class="nav-link {% if section == 'admin_usuarios' %}active{% endif %}" href="{% url 'admin_usuarios' %}">♙ <span>Usuarios</span></a>
+        <a class="nav-link {% if section == 'admin_categorias' %}active{% endif %}" href="{% url 'admin_categorias' %}">▦ <span>Categorías base</span></a>
+      </nav>
+      <div class="nav-group-title">CUENTA</div>
+      <nav class="side-nav">
+        <a class="nav-link {% if section == 'perfil' %}active{% endif %}" href="{% url 'perfil' %}">♙ <span>Perfil del administrador</span></a>
+        <a class="nav-link" href="{% url 'home' %}">↩ <span>Volver al usuario</span></a>
+      </nav>
+    {% else %}
+      <div class="nav-group-title">PRINCIPAL</div>
+      <nav class="side-nav" aria-label="Principal">
+        <a class="nav-link {% if section == 'home' %}active{% endif %}" href="{% url 'home' %}">⌂ <span>Inicio</span></a>
+        <a class="nav-link {% if section == 'movimientos' %}active{% endif %}" href="{% url 'movimientos' %}">⇄ <span>Movimientos</span></a>
+        <a class="nav-link {% if section == 'presupuestos' %}active{% endif %}" href="{% url 'presupuestos' %}">▤ <span>Presupuestos</span></a>
+        <a class="nav-link {% if section == 'ahorro' %}active{% endif %}" href="{% url 'ahorros' %}">◉ <span>Ahorro</span></a>
+        <a class="nav-link {% if section == 'recurrencias' %}active{% endif %}" href="{% url 'recurrencias' %}">↻ <span>Periodicidad</span></a>
+        <a class="nav-link {% if section == 'deudas' %}active{% endif %}" href="{% url 'deudas' %}">▧ <span>Deudas</span></a>
+      </nav>
+      <div class="nav-group-title">GASTOS</div>
+      <nav class="side-nav" aria-label="Gastos">
+        <a class="nav-link {% if section == 'fijo' %}active{% endif %}" href="{% url 'gastos_fijos' %}">▣ <span>Gastos fijos</span></a>
+        <a class="nav-link {% if section == 'variable' %}active{% endif %}" href="{% url 'gastos_variables' %}">◫ <span>Gastos variables</span></a>
+        <a class="nav-link {% if section == 'imprevisto' %}active{% endif %}" href="{% url 'gastos_imprevistos' %}">◇ <span>Imprevistos</span></a>
+      </nav>
+      <div class="nav-group-title">ORGANIZACIÓN</div>
+      <nav class="side-nav"><a class="nav-link {% if section == 'categorias' %}active{% endif %}" href="{% url 'categorias' %}">▦ <span>Categorías</span></a></nav>
+      <div class="nav-group-title">CUENTA</div>
+      <nav class="side-nav">
+        <a class="nav-link {% if section == 'contrasena' %}active{% endif %}" href="{% url 'cambiar_contrasena' %}">⚿ <span>Cambiar contraseña</span></a>
+        <a class="nav-link {% if section == 'perfil' %}active{% endif %}" href="{% url 'perfil' %}">♙ <span>Perfil</span></a>
+        {% if user.is_staff %}<a class="nav-link admin-access" href="{% url 'admin_dashboard' %}">⚙ <span>Ir al Panel de Administración</span></a>{% endif %}
+      </nav>
+    {% endif %}
+    <form class="logout-form" method="post" action="{% url 'logout' %}">{% csrf_token %}
+      <button type="submit" class="nav-link logout-button">↪ <span>Cerrar sesión</span></button>
+    </form>
+    <div class="sidebar-foot">Sesión de {{ user.get_short_name|default:user.username }}</div>
+  </aside>
+  <div class="content">
+    <header class="topbar"><div class="breadcrumb">Finanza. <span>/ {{ page_title }}</span></div><div class="avatar" title="{{ user.username }}">{{ user.username|slice:':1'|upper }}</div></header>
+    <main class="main-content">
+      {% for message in messages %}<div class="notice {% if message.tags == 'error' %}notice-error{% else %}notice-success{% endif %}" role="status">{{ message }}</div>{% endfor %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% else %}
+  <main class="auth-layout">
+    {% for message in messages %}<div class="notice {% if message.tags == 'error' %}notice-error{% else %}notice-success{% endif %}" role="status">{{ message }}</div>{% endfor %}
+    {% block public_content %}{% endblock %}
+  </main>
+{% endif %}
+</body>
+</html>

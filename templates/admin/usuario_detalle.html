@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-header">
+  <div><a href="{% url 'admin_usuarios' %}" class="text-link">← Volver a usuarios</a><h1>{{ usuario_obj.username }}</h1><p class="muted">{% if usuario_obj.first_name %}{{ usuario_obj.first_name }} {{ usuario_obj.last_name }} · {% endif %}{{ usuario_obj.email|default:'Sin correo' }}</p></div>
+  {% if not usuario_obj.is_staff %}<form method="post" action="{% url 'admin_usuario_estado' usuario_obj.pk %}">{% csrf_token %}<button type="submit" class="btn btn-outline">{% if usuario_obj.is_active %}Desactivar cuenta{% else %}Activar cuenta{% endif %}</button></form>{% endif %}
+</div>
+<div class="stats-grid admin-stats">
+  <section class="stat-card"><span class="stat-caption">Estado de cuenta</span><strong class="stat-figure">{% if usuario_obj.is_active %}Activa{% else %}Inactiva{% endif %}</strong></section>
+  <section class="stat-card"><span class="stat-caption">Correo</span><strong class="stat-figure">{% if usuario_obj.email_verificado %}Verificado{% else %}Pendiente{% endif %}</strong></section>
+  <section class="stat-card"><span class="stat-caption">Fecha de registro</span><strong class="stat-figure">{{ usuario_obj.date_joined|date:'d/m/Y' }}</strong><span class="stat-foot">{{ usuario_obj.date_joined|date:'H:i' }}</span></section>
+</div>
+<div class="panel">
+  <div class="panel-header"><h2>Actividad de la cuenta</h2></div>
+  <dl class="account-details">
+    <dt>Último inicio de sesión</dt><dd>{{ usuario_obj.last_login|date:'d/m/Y H:i'|default:'Sin inicios de sesión' }}</dd>
+    <dt>Última utilización del sistema</dt><dd>{{ usuario_obj.ultima_actividad|date:'d/m/Y H:i'|default:'Sin actividad registrada' }}</dd>
+    <dt>Rol</dt><dd>{% if usuario_obj.is_superuser %}Superusuario{% elif usuario_obj.is_staff %}Administrador{% else %}Usuario{% endif %}</dd>
+  </dl>
+  <p class="muted small">Este panel administrativo no muestra movimientos, saldos, presupuestos ni metas financieras personales.</p>
+</div>
+{% endblock %}

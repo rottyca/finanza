@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block public_content %}
+<div class="auth-card">
+  <div class="auth-brand"><span class="brand-symbol">◈</span> Finanza<span class="brand-dot">.</span></div>
+  <h1>Confirmar correo</h1>
+  <p class="muted">Escribe el correo de tu cuenta para solicitar un nuevo enlace.</p>
+  <form method="post" class="stack-form">{% csrf_token %}
+    {% for field in form %}
+      <label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
+      {% for error in field.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+    {% endfor %}
+    <button class="btn btn-primary btn-full" type="submit">Enviar confirmación</button>
+  </form>
+  <p class="auth-bottom"><a href="{% url 'login' %}">Volver a iniciar sesión</a></p>
+</div>
+{% endblock %}

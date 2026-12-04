@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-header"><div><h1>Ahorro</h1><p class="muted">Planea objetivos y registra tus aportes.</p></div><a href="{% url 'ahorro_nuevo' %}" class="btn btn-primary">+ Nueva meta</a></div>
+<div class="card-grid">{% for ahorro in ahorros %}<section class="panel budget-card"><div class="panel-header"><h2>{{ ahorro.titulo }}</h2><span class="pill pill-green">{{ ahorro.porcentaje }}%</span></div>
+  <strong class="savings-amount">${{ ahorro.monto_actual|floatformat:2 }}</strong><p class="muted">de ${{ ahorro.monto_objetivo|floatformat:2 }}</p><div class="progress"><div class="progress-bar" style="width: {{ ahorro.porcentaje }}%"></div></div>
+  <p class="muted small">Sugerencia: ahorrar {{ ahorro.porcentaje_sugerido }}% de tus ingresos{% if ahorro.fecha_limite %} · Meta para {{ ahorro.fecha_limite|date:'d/m/Y' }}{% endif %}</p>
+  <div class="actions"><a class="text-link" href="{% url 'ahorro_aporte' ahorro.pk %}">+ Aportar</a><a href="{% url 'ahorro_editar' ahorro.pk %}">Editar</a><form method="post" action="{% url 'ahorro_eliminar' ahorro.pk %}" onsubmit="return confirm('¿Eliminar esta meta?')">{% csrf_token %}<button type="submit" class="link-button danger-text">Eliminar</button></form></div></section>{% empty %}<div class="panel empty-card">Todavía no hay metas de ahorro.</div>{% endfor %}</div>
+{% endblock %}

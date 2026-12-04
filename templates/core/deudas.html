@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-header"><div><h1>Deudas y vencimientos</h1><p class="muted">Registra deudas confirmadas y controla pagos parciales.</p></div><a class="btn btn-primary" href="{% url 'deuda_nueva' %}">+ Registrar deuda</a></div>
+<div class="card-grid">
+{% for deuda in deudas %}
+  <section class="panel debt-card">
+    <div class="panel-header"><div><span class="eyebrow">{{ deuda.acreedor }}</span><h2>{{ deuda.concepto }}</h2></div><span class="pill {% if deuda.estado == 'PAGADA' %}pill-green{% elif deuda.estado == 'VENCIDA' %}pill-red{% endif %}">{{ deuda.estado|title }}</span></div>
+    <div class="budget-values"><span>Original: <b>${{ deuda.importe_original|floatformat:2 }}</b></span><span>Pendiente: <b>${{ deuda.saldo_pendiente|floatformat:2 }}</b></span></div>
+    <p class="muted small">Registrada {{ deuda.fecha_registro|date:'d/m/Y' }}{% if deuda.fecha_vencimiento %} · Vence {{ deuda.fecha_vencimiento|date:'d/m/Y' }}{% endif %}</p>
+    {% if deuda.saldo_pendiente > 0 %}<a class="btn btn-outline btn-sm" href="{% url 'deuda_pago' deuda.pk %}">Registrar pago parcial o total</a>{% endif %}
+    <div class="table-scroll">
+      <table><thead><tr><th>Pago</th><th>Fecha</th><th>Importe</th></tr></thead><tbody>
+      {% for pago in deuda.pagos.all %}<tr><td>Pago registrado</td><td>{{ pago.fecha|date:'d/m/Y' }}</td><td class="positive">${{ pago.importe|floatformat:2 }}</td></tr>{% empty %}<tr><td colspan="3" class="empty">Sin pagos registrados.</td></tr>{% endfor %}
+      </tbody></table>
+    </div>
+  </section>
+{% empty %}<div class="panel empty-card">No tienes deudas registradas.</div>{% endfor %}
+</div>
+{% endblock %}

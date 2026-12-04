@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-header"><div><span class="eyebrow">TU RESUMEN FINANCIERO</span><h1>Hola, {{ user.first_name|default:user.username }}.</h1><p class="muted">Así van tus finanzas este mes.</p></div><a class="btn btn-primary" href="{% url 'movimiento_nuevo' %}">+ Añadir movimiento</a></div>
+<div class="stats-grid">
+  <section class="stat-card"><span class="stat-caption">Dinero real</span><strong class="stat-figure">${{ saldo_real|floatformat:2 }}</strong><span class="stat-foot">Saldo inicial + ingresos recibidos − gastos pagados</span></section>
+  <section class="stat-card"><span class="stat-caption">Ingresos recibidos este mes</span><strong class="stat-figure positive">${{ ingresos|floatformat:2 }}</strong><span class="stat-foot">Previstos: ${{ ingresos_previstos|floatformat:2 }}</span></section>
+  <section class="stat-card"><span class="stat-caption">Gastos pagados este mes</span><strong class="stat-figure danger-text">${{ gastos|floatformat:2 }}</strong><span class="stat-foot">Pendientes: ${{ gastos_pendientes|floatformat:2 }}</span></section>
+  <section class="stat-card"><span class="stat-caption">Disponible</span><strong class="stat-figure {% if saldo_disponible < 0 %}danger-text{% else %}positive{% endif %}">${{ saldo_disponible|floatformat:2 }}</strong><span class="stat-foot">Saldo real menos dinero reservado</span></section>
+  <section class="stat-card"><span class="stat-caption">Comprometido</span><strong class="stat-figure">${{ comprometido|floatformat:2 }}</strong><span class="stat-foot">Gastos pendientes y reservas de presupuestos</span></section>
+  <section class="stat-card"><span class="stat-caption">Deuda pendiente</span><strong class="stat-figure">${{ deuda_pendiente|floatformat:2 }}</strong><span class="stat-foot">Saldo de deudas registradas</span></section>
+</div>
+<section class="panel"><div class="panel-header"><div><h2>Ingresos y gastos del mes</h2><p class="muted small">Solo importes recibidos o pagados; no incluye previsiones.</p></div><strong class="{% if balance < 0 %}danger-text{% else %}positive{% endif %}">Balance: ${{ balance|floatformat:2 }}</strong></div>
+  <div class="comparison-row"><span>Ingresos</span><div class="comparison-track"><div class="comparison-fill income-fill" style="width:{{ ingresos_barra }}%"></div></div><b class="positive">${{ ingresos|floatformat:2 }}</b></div>
+  <div class="comparison-row"><span>Gastos</span><div class="comparison-track"><div class="comparison-fill expense-fill" style="width:{{ gastos_barra }}%"></div></div><b class="danger-text">${{ gastos|floatformat:2 }}</b></div>
+</section>
+{% if alertas %}<section class="panel"><div class="panel-header"><h2>Alertas de presupuesto</h2></div>{% for alerta in alertas %}<div class="alert-row"><p>{{ alerta.mensaje }}</p><form method="post" action="{% url 'alerta_leida' alerta.pk %}">{% csrf_token %}<button type="submit" class="btn btn-outline btn-sm">Marcar leída</button></form></div>{% endfor %}</section>{% endif %}
+<div class="columns-layout">
+  <section class="panel"><div class="panel-header"><h2>Movimientos recientes</h2><a href="{% url 'movimientos' %}" class="text-link">Ver todos</a></div><div class="table-scroll"><table><thead><tr><th>Concepto</th><th>Fecha</th><th class="align-right">Importe</th></tr></thead><tbody>
+  {% for m in movimientos %}<tr><td><strong>{{ m.descripcion }}</strong><span class="cell-secondary">{{ m.categoria.nombre }}</span></td><td>{{ m.fecha|date:'d/m/Y' }}</td><td class="align-right {% if m.tipo == 'INGRESO' %}positive{% else %}danger-text{% endif %}">{% if m.tipo == 'INGRESO' %}+{% else %}−{% endif %}${{ m.importe|floatformat:2 }}</td></tr>{% empty %}<tr><td colspan="3" class="empty">Todavía no hay movimientos.</td></tr>{% endfor %}
+  </tbody></table></div></section>
+  <section class="panel"><div class="panel-header"><h2>Presupuestos</h2><a href="{% url 'presupuestos' %}" class="text-link">Ver todos</a></div>
+    {% for dato in presupuestos %}<div class="budget-mini"><div class="budget-meta"><strong>{{ dato.item.categoria.nombre|default:'Todos los gastos' }}</strong><span>Gastado ${{ dato.gastado|floatformat:2 }} · Restante ${{ dato.restante|floatformat:2 }}</span></div><div class="progress"><div class="progress-bar" style="width: {{ dato.porcentaje }}%"></div></div><small class="muted">Límite ${{ dato.item.monto_limite|floatformat:2 }} · Fondos reservados ${{ dato.asignado|floatformat:2 }}</small></div>{% empty %}<p class="empty">No has creado presupuestos.</p>{% endfor %}
+    <a href="{% url 'presupuesto_nuevo' %}" class="text-link add-inline">+ Crear presupuesto</a>
+  </section>
+</div>
+{% endblock %}

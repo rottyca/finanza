@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-header"><div><h1>Ingresos y gastos recurrentes</h1><p class="muted">Confirma cada ocurrencia para que cuente como dinero recibido o pagado.</p></div><a class="btn btn-primary" href="{% url 'recurrencia_nueva' %}">+ Nueva periodicidad</a></div>
+<div class="card-grid">
+{% for dato in recurrencias %}
+  <section class="panel recurrence-card">
+    <div class="panel-header"><div><span class="eyebrow">{% if dato.item.tipo == 'INGRESO' %}INGRESO PREVISTO{% else %}GASTO FIJO{% endif %}</span><h2>{{ dato.item.descripcion }}</h2></div><span class="pill {% if dato.item.activa %}pill-green{% endif %}">{% if dato.item.activa %}Activa{% else %}Pausada{% endif %}</span></div>
+    <p class="muted">{{ dato.item.categoria.nombre }} · {{ dato.item.get_periodicidad_display }} · ${{ dato.item.importe|floatformat:2 }}</p>
+    {% if dato.item.destinatario %}<p class="small">Persona destinataria: <strong>{{ dato.item.destinatario }}</strong></p>{% endif %}
+    <p class="small">Inicio {{ dato.item.fecha_inicio|date:'d/m/Y' }}{% if dato.item.fecha_fin %} · Fin {{ dato.item.fecha_fin|date:'d/m/Y' }}{% endif %}</p>
+    {% if dato.siguiente %}
+      <div class="status-row"><strong>Próxima ocurrencia:</strong><span>{{ dato.siguiente.fecha_programada|date:'d/m/Y' }}</span><span class="pill {% if dato.siguiente.estado_actual == 'VENCIDA' %}pill-red{% else %}pill-green{% endif %}">{% if dato.siguiente.estado_actual == 'VENCIDA' %}Vencida{% else %}Pendiente{% endif %}</span></div>
+      <p class="small">Importe: ${{ dato.siguiente.importe|floatformat:2 }}</p>
+      <div class="actions">
+        <form method="post" action="{% url 'ocurrencia_completar' dato.siguiente.pk %}">{% csrf_token %}<button class="link-button" type="submit">{% if dato.item.tipo == 'INGRESO' %}Confirmar recibido{% else %}Marcar pagado{% endif %}</button></form>
+        <form method="post" action="{% url 'ocurrencia_cancelar' dato.siguiente.pk %}">{% csrf_token %}<button class="link-button danger-text" type="submit">Cancelar ocurrencia</button></form>
+      </div>
+    {% else %}<p class="empty">No hay ocurrencias pendientes.</p>{% endif %}
+    <form class="actions" method="post" action="{% url 'recurrencia_estado' dato.item.pk %}">{% csrf_token %}<button class="link-button" type="submit">{% if dato.item.activa %}Pausar programación{% else %}Reanudar programación{% endif %}</button></form>
+  </section>
+{% empty %}<div class="panel empty-card">Aún no has configurado ingresos o gastos recurrentes.</div>{% endfor %}
+</div>
+{% endblock %}

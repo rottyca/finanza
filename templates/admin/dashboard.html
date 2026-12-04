@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-header"><div><span class="eyebrow">ADMINISTRACIÓN DEL SISTEMA</span><h1>Resumen global</h1><p class="muted">Indicadores generales y usuarios activos de Finanza.</p></div><a class="btn btn-outline" href="{% url 'admin_usuarios' %}">Gestionar usuarios</a></div>
+<div class="stats-grid admin-stats">
+  <section class="stat-card"><span class="stat-caption">Usuarios registrados</span><strong class="stat-figure">{{ usuarios_total }}</strong><span class="stat-foot">{{ usuarios_activos }} activos · {{ usuarios_inactivos }} inactivos</span></section>
+  <section class="stat-card"><span class="stat-caption">Correo verificado</span><strong class="stat-figure">{{ correos_verificados }}</strong><span class="stat-foot">{{ correos_pendientes }} pendientes de verificación</span></section>
+  <section class="stat-card"><span class="stat-caption">Movimientos registrados</span><strong class="stat-figure">{{ movimientos_total }}</strong><span class="stat-foot">Solo conteo; no se muestran importes</span></section>
+  <section class="stat-card"><span class="stat-caption">Categorías</span><strong class="stat-figure">{{ categorias_total }}</strong><span class="stat-foot">Generales y personales</span></section>
+</div>
+<div class="panel"><div class="panel-header"><div><h2>Usuarios activos</h2><p class="muted small">Vista rápida de las cuentas habilitadas</p></div><a class="text-link" href="{% url 'admin_usuarios' %}">Ver todos</a></div>
+<div class="table-scroll"><table><thead><tr><th>Usuario</th><th>Correo</th><th>Registro</th><th>Último acceso</th><th>Última actividad</th><th>Acciones</th></tr></thead><tbody>
+{% for cuenta in usuarios %}<tr><td><strong>{{ cuenta.username }}</strong><span class="cell-secondary">{% if cuenta.email_verificado %}Correo verificado{% else %}Correo pendiente{% endif %}</span></td><td>{{ cuenta.email|default:'—' }}</td><td>{{ cuenta.date_joined|date:'d/m/Y H:i' }}</td><td>{{ cuenta.last_login|date:'d/m/Y H:i'|default:'—' }}</td><td>{{ cuenta.ultima_actividad|date:'d/m/Y H:i'|default:'—' }}</td><td><a href="{% url 'admin_usuario_detalle' cuenta.pk %}">Ver cuenta</a></td></tr>
+{% empty %}<tr><td colspan="6" class="empty">No hay usuarios.</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

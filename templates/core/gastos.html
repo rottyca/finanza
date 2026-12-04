@@ -1,0 +1,6 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-header"><div><h1>{{ page_title }}</h1><p class="muted">Gastos registrados con clasificación {{ clasificacion|lower }}.</p></div><a class="btn btn-primary" href="{% url 'movimiento_nuevo' %}">+ Añadir gasto</a></div>
+<div class="stats-grid one-stat"><section class="stat-card"><span class="stat-caption">Total registrado</span><strong class="stat-figure">${{ total|floatformat:2 }}</strong></section></div>
+<div class="panel"><div class="table-scroll"><table><thead><tr><th>Descripción</th><th>Categoría</th><th>Fecha</th><th>Importe</th></tr></thead><tbody>{% for m in movimientos %}<tr><td><strong>{{ m.descripcion }}</strong></td><td>{{ m.categoria.nombre }}</td><td>{{ m.fecha|date:'d/m/Y' }}</td><td>${{ m.importe|floatformat:2 }}</td></tr>{% empty %}<tr><td colspan="4" class="empty">Aún no hay gastos de esta clasificación.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

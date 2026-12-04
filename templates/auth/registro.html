@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block public_content %}
+<div class="auth-card">
+  <div class="auth-brand"><span class="brand-symbol">◈</span> Finanza<span class="brand-dot">.</span></div>
+  <h1>Crear una cuenta</h1><p class="muted">Empieza a registrar tus ingresos y gastos.</p>
+  <form method="post" class="stack-form">{% csrf_token %}
+    {% for field in form %}
+      <label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
+      {% for error in field.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+      {% if field.help_text %}<small class="help">{{ field.help_text|striptags }}</small>{% endif %}
+    {% endfor %}
+    {% if form.non_field_errors %}<div class="notice notice-error">{{ form.non_field_errors }}</div>{% endif %}
+    <button class="btn btn-primary btn-full" type="submit">Crear cuenta</button>
+  </form>
+  <p class="auth-bottom">¿Ya tienes cuenta? <a href="{% url 'login' %}">Inicia sesión</a></p>
+</div>
+{% endblock %}

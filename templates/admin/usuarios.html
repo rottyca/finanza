@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-header"><div><h1>Gestión de usuarios</h1><p class="muted">Consulta las cuentas y activa o desactiva usuarios normales.</p></div></div>
+<div class="panel">
+  <form method="get" class="filter-form">
+    <label>Buscar<input type="search" name="q" value="{{ consulta }}" placeholder="Usuario, nombre o correo"></label>
+    <label>Estado<select name="estado"><option value="">Todos</option><option value="activo" {% if estado_actual == 'activo' %}selected{% endif %}>Activos</option><option value="inactivo" {% if estado_actual == 'inactivo' %}selected{% endif %}>Inactivos</option></select></label>
+    <label>Correo<select name="verificacion"><option value="">Todos</option><option value="verificado" {% if verificacion_actual == 'verificado' %}selected{% endif %}>Verificado</option><option value="pendiente" {% if verificacion_actual == 'pendiente' %}selected{% endif %}>Sin verificar</option></select></label>
+    <button class="btn btn-primary" type="submit">Aplicar filtros</button>
+  </form>
+  <div class="table-scroll"><table><thead><tr><th>Usuario</th><th>Correo electrónico</th><th>Rol</th><th>Cuenta / correo</th><th>Registro</th><th>Último acceso</th><th>Última actividad</th><th>Acciones</th></tr></thead><tbody>
+{% for cuenta in usuarios %}<tr><td><strong>{{ cuenta.username }}</strong></td><td>{{ cuenta.email|default:'—' }}</td><td>{% if cuenta.is_superuser %}Superusuario{% elif cuenta.is_staff %}Administrador{% else %}Usuario{% endif %}</td><td><span class="pill {% if cuenta.is_active %}pill-green{% endif %}">{% if cuenta.is_active %}Activa{% else %}Inactiva{% endif %}</span><span class="cell-secondary">{% if cuenta.email_verificado %}Verificado{% else %}Sin verificar{% endif %}</span></td><td>{{ cuenta.date_joined|date:'d/m/Y H:i' }}</td><td>{{ cuenta.last_login|date:'d/m/Y H:i'|default:'—' }}</td><td>{{ cuenta.ultima_actividad|date:'d/m/Y H:i'|default:'—' }}</td><td class="actions"><a href="{% url 'admin_usuario_detalle' cuenta.pk %}">Ver cuenta</a>{% if not cuenta.is_staff %}<form method="post" action="{% url 'admin_usuario_estado' cuenta.pk %}" onsubmit="return confirm('¿Cambiar estado de esta cuenta?')">{% csrf_token %}<button type="submit" class="link-button">{% if cuenta.is_active %}Desactivar{% else %}Activar{% endif %}</button></form>{% endif %}</td></tr>{% empty %}<tr><td colspan="8" class="empty">No hay usuarios para esos filtros.</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

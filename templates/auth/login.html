@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block public_content %}
+<div class="auth-card">
+  <div class="auth-brand"><span class="brand-symbol">◈</span> Finanza<span class="brand-dot">.</span></div>
+  <h1>Bienvenido de nuevo</h1><p class="muted">Inicia sesión para organizar tus finanzas.</p>
+  <form method="post" class="stack-form">{% csrf_token %}
+    {% if form.non_field_errors %}<div class="notice notice-error">{{ form.non_field_errors }}</div>{% endif %}
+    <label for="id_username">Nombre de usuario</label>{{ form.username }}
+    <label for="id_password">Contraseña</label>{{ form.password }}
+    <input type="hidden" name="next" value="{{ next }}">
+    <button class="btn btn-primary btn-full" type="submit">Entrar</button>
+  </form>
+  <p class="auth-bottom"><a href="{% url 'reenviar_verificacion' %}">Reenviar correo de confirmación</a></p>
+  <p class="auth-bottom">¿Aún no tienes cuenta? <a href="{% url 'registro' %}">Regístrate</a></p>
+</div>
+{% endblock %}

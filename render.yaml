@@ -1,0 +1,47 @@
+# Blueprint de Render para Finanza.
+# 1) Sube el repo a GitHub.
+# 2) En Render: New > Blueprint y elige el repositorio.
+# 3) Rellena DATABASE_URL (Neon) y las credenciales de Resend cuando lo pida.
+services:
+  - type: web
+    name: finanza
+    runtime: python
+    plan: free
+    autoDeploy: true
+    buildCommand: >-
+      pip install -r requirements.txt &&
+      python manage.py collectstatic --noinput &&
+      python manage.py migrate
+    startCommand: >-
+      gunicorn config.wsgi:application
+      --bind 0.0.0.0:$PORT
+      --workers 2
+      --timeout 60
+      --access-logfile -
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.5
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_DEBUG
+        value: "False"
+      # Neon: postgresql://usuario:clave@host/neondb?sslmode=require
+      - key: DATABASE_URL
+        sync: false
+      # Resend (https://resend.com): SMTP con el remitente verificado.
+      - key: EMAIL_BACKEND
+        value: django.core.mail.backends.smtp.EmailBackend
+      - key: EMAIL_HOST
+        value: smtp.resend.com
+      - key: EMAIL_PORT
+        value: "587"
+      - key: EMAIL_HOST_USER
+        value: resend
+      - key: EMAIL_HOST_PASSWORD
+        sync: false
+      - key: EMAIL_USE_TLS
+        value: "True"
+      - key: DEFAULT_FROM_EMAIL
+        sync: false
+      - key: EMAIL_VERIFICATION_MAX_AGE_SECONDS
+        value: "86400"
