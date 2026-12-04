@@ -124,14 +124,17 @@ El archivo `.env` y los respaldos están en `.gitignore`, así que no se suben.
 1. En <https://render.com>: **New > Blueprint** y elige el repositorio.
 2. Render leerá `render.yaml` y pedirá:
    - `DATABASE_URL`: la cadena de Neon.
-   - `EMAIL_HOST_PASSWORD`: la API key de Resend.
-   - `DEFAULT_FROM_EMAIL`: por ejemplo `Finanza <no-reply@tudominio.com>`.
+   - `EMAIL_HOST_USER`: el correo con el que te registraste en Brevo.
+   - `EMAIL_HOST_PASSWORD`: la clave SMTP de Brevo.
+   - `DEFAULT_FROM_EMAIL`: el remitente verificado, por ejemplo `Finanza <tu-correo@gmail.com>`.
 3. El build instala dependencias, ejecuta `collectstatic` y `migrate` automáticamente.
 
-**d) Configurar el correo con Resend**
+**d) Configurar el correo con Brevo**
 
-1. Crea una cuenta en <https://resend.com> y verifica tu dominio (o usa el dominio de pruebas).
-2. Crea una API key y úsala como `EMAIL_HOST_PASSWORD`. Los demás datos SMTP ya están en `render.yaml`.
+1. Crea una cuenta gratis en <https://brevo.com>.
+2. En **Senders & Domains**, agrega y verifica tu correo como remitente.
+3. En **SMTP & API > SMTP**, genera una clave SMTP y úsala como `EMAIL_HOST_PASSWORD`.
+4. Usa `EMAIL_HOST_USER` = tu correo de Brevo y `EMAIL_PORT=2525` (Render free bloquea los puertos 25, 465 y 587).
 
 **e) Crear el administrador**
 

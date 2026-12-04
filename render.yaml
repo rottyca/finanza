@@ -29,15 +29,16 @@ services:
       # Neon: postgresql://usuario:clave@host/neondb?sslmode=require
       - key: DATABASE_URL
         sync: false
-      # Resend (https://resend.com): SMTP con el remitente verificado.
+      # Brevo (https://brevo.com): SMTP con remitente verificado.
+      # Render free bloquea los puertos 25, 465 y 587; Brevo permite el 2525.
       - key: EMAIL_BACKEND
         value: django.core.mail.backends.smtp.EmailBackend
       - key: EMAIL_HOST
-        value: smtp.resend.com
+        value: smtp-relay.brevo.com
       - key: EMAIL_PORT
-        value: "587"
+        value: "2525"
       - key: EMAIL_HOST_USER
-        value: resend
+        sync: false
       - key: EMAIL_HOST_PASSWORD
         sync: false
       - key: EMAIL_USE_TLS
