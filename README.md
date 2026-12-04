@@ -2,6 +2,10 @@
 
 Aplicación de finanzas personales con CSS puro, navegación lateral blanca y panel administrativo independiente. Python 3.11+ recomendado, Django 5.2 LTS y PostgreSQL 14+.
 
+## Documentación
+
+- [Reporte de práctica — Unidad 4: Publicación de aplicaciones web](docs/Reporte_Practica_Unidad4.md)
+
 ## Incluye
 
 - **Usuario:** registro y verificación de correo, inicio/cierre de sesión, perfil, cambio de contraseña, resumen financiero, CRUD de movimientos, categorías propias, presupuestos y asignación de ingresos, ahorro, recurrencias y deudas con pagos parciales.
