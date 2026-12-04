@@ -141,25 +141,23 @@ En Render, abre **Shell** del servicio y ejecuta:
 python manage.py createsuperuser
 ```
 
-**f) Migrar los datos actuales (opcional)**
+**f) Migrar los datos actuales a Neon**
 
 Los fixtures contienen correos y hashes de contraseña: no los subas al repositorio (ya están ignorados).
 
 ```bash
-# En local, dentro del proyecto:
-python manage.py dumpdata core.Usuario -o fixtures/usuarios.json
-python manage.py dumpdata core --exclude core.Usuario -o fixtures/datos.json
+# 1. Exportar desde la base actual (la configurada en .env):
+python scripts/exportar_datos.py
 
-# Cargar en Neon (primero usuarios, para no duplicar categorías):
-# En PowerShell: $env:DATABASE_URL="postgresql://..."
-python manage.py loaddata fixtures/usuarios.json
-python manage.py loaddata fixtures/datos.json
+# 2. Cargar en Neon (PowerShell):
+$env:DATABASE_URL="postgresql://usuario:clave@host/neondb?sslmode=require"
+python scripts/migrar_a_neon.py
 
-# Ajustar las secuencias de PostgreSQL tras insertar IDs manuales:
-python manage.py shell -c "from django.apps import apps; from django.core.management.color import no_style; from django.db import connection; [connection.cursor().execute(s) for s in connection.ops.sequence_reset_sql(no_style(), apps.get_models())]"
+# 3. Dejar Neon como base local (opcional, en .env):
+# DATABASE_URL=postgresql://usuario:clave@host/neondb?sslmode=require
 ```
 
-No ejecutes `cargar_categorias` sobre una base que ya recibió los fixtures: los usuarios ya traen sus categorías.
+El script carga primero los usuarios para no duplicar categorías, ajusta las secuencias de PostgreSQL y muestra el resumen. No ejecutes `cargar_categorias` sobre una base que ya recibió los fixtures.
 
 **g) Dominio propio (opcional)**
 

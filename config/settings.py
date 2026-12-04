@@ -101,7 +101,8 @@ if DATABASE_URL:
             DATABASE_URL,
             conn_max_age=60,
             conn_health_checks=True,
-            ssl_require=True,
+            # SQLite (pruebas) no admite sslmode; PostgreSQL siempre lo exige.
+            ssl_require=DATABASE_URL.startswith(("postgres://", "postgresql://")),
         )
     }
 
